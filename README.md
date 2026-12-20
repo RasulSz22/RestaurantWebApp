@@ -1,92 +1,68 @@
-# Restoran Veb Tətbiqi
+# Restaurant Web App
 
-Azərbaycan dili ilə restoran sifarişləri üçün tam funksional veb tətbiqi.
+A restaurant ordering app with a customer menu and a staff dashboard. Diners can browse dishes, add items to a cart, enter table details and place an order. Staff can update the menu, change order status and review feedback.
 
-## Xüsusiyyətlər
+**Frontend** · React · TypeScript · Vite · Tailwind CSS · Lucide React
+**Backend** · Node.js · Express · SQL Server · mssql · msnodesqlv8
 
-### Ana Səhifə (Landing Page)
-- 🏠 Peşəkar restoran təqdimatı
-- 🎨 Müasir və cəlbedici dizayn
-- 📱 Tam responsive (mobil və desktop)
-- ⭐ Məşhur yeməklərin nümayişi
-- 📞 Əlaqə məlumatları və iş saatları
-- 🔗 Menyuya və admin panelinə keçid
+## A table-to-kitchen walkthrough
 
-### Müştəri Tərəfi
-- 📱 QR kod ilə menyu görüntülənməsi
-- 🛒 Səbət funksiyası
-- 📝 Onlayn sifariş vermək
-- 💳 Əsas məlumatları doldurma (ad, masa nömrəsi)
-- ✅ Sifariş təsdiq bildirişi
-- ⬅️ Ana səhifəyə qayıtma düyməsi
+1. Open the landing page and select the menu, or append `?menu=true` to the site URL.
+2. Browse main courses, desserts, drinks, salads and starters. Add dishes to the cart and enter the customer and table details.
+3. Open `/admin` or `?admin=true` in a separate window. Sign in with a local staff account to manage the order.
+4. Follow the order through the kitchen. The Azerbaijani labels are **Yeni** (new), **Hazırlanır** (preparing), **Hazırdır** (ready) and **Təhvil verilib** (delivered).
 
-### Admin Paneli
-- 🔐 Təhlükəsiz giriş (demo şifrə: `admin123`)
-- 📊 Real vaxt sifarişləri görüntülənmə
-- 🔄 Sifariş statusunu yenilənmə (yeni, hazırlanır, hazırdır, təhvil verilib)
-- 🍽️ Menyu məhsullarını idarə etmək (əlavə et, redaktə et, sil)
-- 📦 Kateqoriyalar əsasında təşkilat
+For a QR menu, encode the customer URL with `?menu=true`. The current client calls localhost, so phone testing requires a reachable API address in the frontend and a reachable web server.
 
-## İstifadə
+## How the app connects
 
-### Ana Səhifə
-Tətbiqi açdığınız zaman avtomatik olaraq ana səhifə görünür. Buradan:
-1. "Menyuya bax" düyməsi ilə müştəri menyusuna keçid
-2. "Admin girişi" düyməsi ilə admin panelinə giriş
+[MenuView](src/app/components/MenuView.tsx), [AdminDashboard](src/app/components/AdminDashboard.tsx) and [Feedback](src/app/components/Feedback.tsx) call the [Express API](backend/index.js) at `http://localhost:4000`. The active client uses these routes for menu, order and feedback data. The repository also contains a Supabase directory.
 
-### Müştəri Görünüşü
-Ana səhifədən "Menyuya bax" düyməsinə klikləyərək və ya URL-ə `?menu=true` əlavə edərək daxil olun:
+| Resource | Operations |
+| --- | --- |
+| /api/menu | List, create, edit and delete dishes |
+| /api/orders | Submit orders, list orders, update status and delete |
+| /api/feedback | Submit and read customer feedback |
+| /api/auth | Staff login and logout |
+
+## Local development
+
+Use Node.js with npm. The database adapter in [backend/db.js](backend/db.js) targets Windows, SQL Server Express and **ODBC Driver 17 for SQL Server** with Windows authentication.
+
+### 1. Prepare SQL Server
+
+The configured instance is `localhost\SQLEXPRESS` and the database is `RESTAURANTWEBAPP`. Adjust the local configuration as needed. [users.sql](backend/users.sql) covers staff accounts. A complete database migration for the remaining tables is not included. Prepare these tables using the queries in [index.js](backend/index.js) as the field reference.
+
+| Table | Fields used by the API |
+| --- | --- |
+| Menu | id, name, price, description, category, imageUrl |
+| Orders | id, items, customerName, tableNumber, tableDescription, totalPrice, status, createdAt |
+| Feedback | id, name, email, type, message, createdAt, rating |
+| Users | id, username, password, language |
+
+### 2. Start the API
+
+The backend manifest lists Express and CORS. The additional runtime packages imported by the server are installed locally below. Set a private JWT secret before starting.
+
+```powershell
+cd backend
+npm ci
+npm install --no-save mssql msnodesqlv8 bcryptjs jsonwebtoken
+$env:JWT_SECRET = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+npm start
 ```
-https://your-app-url.com?menu=true
+
+### 3. Start the web client
+
+Open another terminal at the repository root.
+
+```powershell
+npm ci
+npm run dev
 ```
 
-Müştərilər:
-1. Menyudan məhsul seçə bilər
-2. Səbətə əlavə edə bilər
-3. Ad və masa nömrəsini daxil edə bilər
-4. Sifariş verə bilər
-5. Sol yuxarı küncdəki geri oxu ilə ana səhifəyə qayıda bilər
+Open the local URL printed by Vite. Use `npm run build` to compile the frontend. A quick connection check is to open [the menu endpoint](http://localhost:4000/api/menu) and compare the returned dishes with the customer menu.
 
-### Admin Panelinə Daxil Olma
-Ana səhifədən "Admin girişi" düyməsinə klikləyərək və ya URL-ə `?admin=true` əlavə edərək daxil olun:
-```
-https://your-app-url.com?admin=true
-```
+## Before sharing a deployment
 
-Demo şifrə: `admin123`
-
-## Səhifələr
-
-1. **Ana Səhifə (Landing)** - Restoran təqdimatı və əsas məlumatlar
-2. **Müştəri Menyusu** - Məhsul görüntüləmə və sifariş vermə
-3. **Admin Girişi** - Təhlükəsiz giriş səhifəsi
-4. **Admin Paneli** - Sifariş və menyu idarəetməsi
-
-## Texnologiyalar
-
-- **Frontend:** React + TypeScript + Tailwind CSS
-- **Backend:** Supabase Edge Functions (Hono)
-- **Verilənlər bazası:** Supabase KV Store
-- **İkonlar:** Lucide React
-
-## Kateqoriyalar
-
-- Əsas yeməklər
-- Desertlər
-- İçkilər
-- Salatlar
-- Başlanğıclar
-
-## Status Növləri
-
-- **Yeni** - Yeni sifariş alındı
-- **Hazırlanır** - Mətbəxdə hazırlanır
-- **Hazırdır** - Götürülməyə hazırdır
-- **Təhvil verilib** - Müştəriyə çatdırılıb
-
-## QR Kod İstifadəsi
-
-Müştərilərin menyuya tez daxil olması üçün QR kod yaradın:
-1. QR kod generator istifadə edin (məsələn: qr-code-generator.com)
-2. Tətbiqin URL-ini daxil edin: `https://your-app-url.com?menu=true`
-3. QR kodu çap edin və masalara yerləşdirin
+Use a dedicated staff account and private configuration. Verify server-side authorization for management routes before exposing the app publicly. See [attributions](ATTRIBUTIONS.md) for third-party resources.
